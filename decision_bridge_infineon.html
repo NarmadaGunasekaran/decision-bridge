@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decision Bridge</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+body{background:#f5f7f6;min-height:100vh;padding:16px;}
+.wrap{max-width:640px;margin:0 auto;}
+.topbar{background:#007A73;border-radius:14px 14px 0 0;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;}
+.login-body{background:#fff;border-radius:0 0 14px 14px;padding:24px;min-height:460px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.role-card{border:1.5px solid #e8e8e8;border-radius:12px;padding:16px;margin-bottom:10px;cursor:pointer;width:100%;text-align:left;background:#fff;transition:all .15s;}
+.role-card:hover{border-color:#007A73;background:#e6f4f3;}
+.role-card.sel{border-color:#007A73;background:#e6f4f3;}
+.app-body{background:#fff;border-radius:0 0 14px 14px;display:flex;flex-direction:column;}
+.steps{display:flex;background:#f5f7f6;border-bottom:1px solid #dde8e7;overflow-x:auto;}
+.step{flex:1;min-width:58px;padding:10px 4px;font-size:10px;text-align:center;cursor:pointer;color:#888780;border:none;background:none;border-bottom:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.step i{font-size:16px;}
+.step.on{color:#007A73;border-bottom-color:#007A73;font-weight:500;background:#fff;}
+.step.locked{opacity:.35;cursor:not-allowed;pointer-events:none;}
+.exp-nav{background:#f5f7f6;border-bottom:1px solid #dde8e7;padding:0;}
+.pane{display:none;padding:16px;}
+.pane.on{display:block;}
+.card{background:#fff;border:1px solid #dde8e7;border-radius:12px;padding:14px;margin-bottom:12px;}
+.calt{background:#f5f7f6;border-radius:12px;padding:12px 14px;margin-bottom:12px;}
+.lbl{font-size:11px;color:#888780;margin-bottom:4px;display:block;font-weight:500;}
+.bdg{display:inline-block;font-size:10px;padding:2px 8px;border-radius:8px;font-weight:500;}
+.bhi{background:#fde8ec;color:#E4003A;}
+.bme{background:#FAEEDA;color:#854F0B;}
+.blo{background:#EAF3DE;color:#3B6D11;}
+.btl{background:#e6f4f3;color:#005a56;}
+.bbl{background:#E6F1FB;color:#185FA5;}
+.bgr{background:#F1EFE8;color:#5F5E5A;}
+.bpu{background:#EEEDFE;color:#3C3489;}
+input,select,textarea{width:100%;font-size:13px;padding:9px 10px;border:1px solid #dde8e7;border-radius:8px;background:#fff;color:#1a1a1a;margin-bottom:10px;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#007A73;}
+textarea{resize:vertical;margin-bottom:0;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn{background:#007A73;color:#fff;border:none;padding:12px;border-radius:10px;font-size:13px;cursor:pointer;font-weight:500;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;}
+.btn:hover{background:#005a56;}
+.btn-ghost{background:#f5f7f6;color:#007A73;border:1px solid #007A73;padding:10px;border-radius:10px;font-size:13px;cursor:pointer;font-weight:500;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;}
+.btn-ghost:hover{background:#e6f4f3;}
+input[type=range]{padding:0;height:22px;cursor:pointer;margin-bottom:0;}
+.cbar{height:7px;background:#dde8e7;border-radius:4px;overflow:hidden;margin:6px 0 4px;}
+.cfill{height:100%;border-radius:4px;transition:width .2s,background .2s;}
+.clbls{display:flex;justify-content:space-between;font-size:10px;color:#888780;}
+.chint{font-size:11px;padding:7px 10px;border-radius:8px;margin-top:6px;}
+.chint.green{background:#e6f4f3;color:#005a56;}
+.chint.amber{background:#FAEEDA;color:#854F0B;}
+.chint.red{background:#FCEBEB;color:#A32D2D;}
+.chint.gray{background:#f7f7f5;color:#888780;}
+.rc{border:1px solid #e8e8e8;border-radius:10px;padding:12px;margin-bottom:10px;}
+.rc.hc{border-left:3px solid #007A73;border-radius:0 10px 10px 0;}
+.rc.lc{border-left:3px solid #A32D2D;border-radius:0 10px 10px 0;}
+.rc.mc{border-left:3px solid #854F0B;border-radius:0 10px 10px 0;}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;}
+.bexp{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #e8e8e8;}
+.bexp:last-child{border-bottom:none;}
+.cring{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;}
+.mrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.mc{background:#f7f7f5;border-radius:8px;padding:10px;text-align:center;}
+.mv{font-size:20px;font-weight:500;color:#1a1a1a;}
+.ml{font-size:10px;color:#888780;margin-top:2px;}
+.dbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0;}
+.dbtn{border:none;padding:14px 8px;border-radius:10px;font-size:12px;font-weight:500;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .1s;}
+.dbtn:hover{transform:scale(1.03);}
+.dbtn i{font-size:22px;}
+.d-ap{background:#EAF3DE;color:#3B6D11;}
+.d-rj{background:#FCEBEB;color:#A32D2D;}
+.d-es{background:#FAEEDA;color:#854F0B;}
+.d-ap.sel{background:#3B6D11;color:#fff;}
+.d-rj.sel{background:#A32D2D;color:#fff;}
+.d-es.sel{background:#854F0B;color:#fff;}
+.ar{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e8e8e8;font-size:12px;}
+.ar:last-child{border-bottom:none;}
+.exch{padding:5px 10px;border-radius:8px;font-size:11px;border:1px solid #e8e8e8;background:#f7f7f5;color:#5f5e5a;cursor:pointer;display:inline-block;margin:0 5px 5px 0;}
+.exch:hover{border-color:#007A73;color:#005a56;background:#e6f4f3;}
+.imt-wrap{display:flex;border:1px solid #e8e8e8;border-radius:10px;overflow:hidden;margin-bottom:12px;}
+.imt{flex:1;padding:10px 6px;font-size:11px;text-align:center;cursor:pointer;background:#f7f7f5;color:#5f5e5a;border:none;border-right:1px solid #e8e8e8;display:flex;align-items:center;justify-content:center;gap:4px;}
+.imt:last-child{border-right:none;}
+.imt.on{background:#007A73;color:#fff;font-weight:500;}
+.ip{display:none;}
+.ip.on{display:block;}
+.pp{background:#e6f4f3;border:1px solid #007A73;border-radius:10px;padding:10px;margin-top:8px;display:none;}
+.pp.show{display:block;}
+.ld{display:none;}
+.ld.show{display:inline-flex;gap:3px;margin-left:6px;}
+.ld span{width:4px;height:4px;border-radius:50%;background:#fff;animation:bl 1.2s infinite;}
+.ld span:nth-child(2){animation-delay:.2s;}
+.ld span:nth-child(3){animation-delay:.4s;}
+@keyframes bl{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.lang-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:8px;font-size:11px;font-weight:500;}
+.translated-box{background:#f5f7f6;border-left:2px solid #007A73;border-radius:0 8px 8px 0;padding:10px 12px;font-size:13px;color:#1a1a1a;line-height:1.6;margin:6px 0 10px;}
+.orig-label{font-size:10px;color:#888780;margin-bottom:3px;display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div style="width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;">
+      <i class="ti ti-topology-star" style="color:#fff;font-size:15px;"></i>
+    </div>
+    <span style="color:#fff;font-size:15px;font-weight:500;">Decision Bridge</span><span style="color:#9FE1CB;font-size:10px;margin-left:4px;">for Infineon</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span id="tb-lang" style="font-size:11px;color:#9FE1CB;display:none;"></span>
+    <span id="tb-role" style="font-size:10px;padding:3px 10px;border-radius:6px;background:rgba(255,255,255,0.2);color:#fff;display:none;"></span>
+    <span id="tb-user" style="font-size:11px;color:rgba(255,255,255,0.85);display:none;"></span>
+    <button id="logout-btn" onclick="logout()" style="display:none;background:rgba(0,122,115,0.15);color:#007A73;border:1px solid rgba(0,122,115,0.3);padding:4px 8px;border-radius:6px;font-size:10px;cursor:pointer;"><i class="ti ti-logout"></i></button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+<div class="login-body">
+  <div style="width:48px;height:48px;border-radius:12px;background:#007A73;display:flex;align-items:center;justify-content:center;margin-bottom:12px;">
+    <i class="ti ti-topology-star" style="color:#fff;font-size:24px;"></i>
+  </div>
+  <p style="font-size:17px;font-weight:500;color:#1a1a1a;margin-bottom:2px;" id="l-title">Welcome to Decision Bridge</p>
+  <p style="font-size:12px;color:#888780;margin-bottom:18px;text-align:center;" id="l-sub">Sign in with your role and language to continue</p>
+
+  <div style="width:100%;">
+    <div class="role-card" id="rc-biz" onclick="pickRole('business')">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:38px;height:38px;border-radius:10px;background:#007A73;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="ti ti-briefcase" style="color:#fff;font-size:18px;"></i>
+        </div>
+        <div>
+          <p style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;" id="rc-biz-title">Business user</p>
+          <p style="font-size:11px;color:#888780;" id="rc-biz-desc">Post questions · Read expert brief · Make decisions · Audit log</p>
+        </div>
+      </div>
+    </div>
+    <div class="role-card" id="rc-exp" onclick="pickRole('expert')">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:38px;height:38px;border-radius:10px;background:#005a56;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="ti ti-microscope" style="color:#fff;font-size:18px;"></i>
+        </div>
+        <div>
+          <p style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:2px;" id="rc-exp-title">Expert user</p>
+          <p style="font-size:11px;color:#888780;" id="rc-exp-desc">Receive decision question · Add your expert review · Submit confidence score</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-bottom:0;">
+      <div>
+        <span class="lbl" id="l-name-lbl">Your name</span>
+        <input type="text" id="login-name" placeholder="e.g. Narmada R." />
+      </div>
+      <div>
+        <span class="lbl" id="l-lang-lbl">Your language</span>
+        <select id="login-lang" onchange="applyLoginLang()">
+          <option value="English">🇬🇧 English</option>
+          <option value="German">🇩🇪 Deutsch</option>
+          <option value="Tamil">🇮🇳 தமிழ்</option>
+          <option value="Hindi">🇮🇳 हिन्दी</option>
+          <option value="Mandarin">🇨🇳 中文</option>
+          <option value="Japanese">🇯🇵 日本語</option>
+          <option value="French">🇫🇷 Français</option>
+          <option value="Spanish">🇪🇸 Español</option>
+          <option value="Italian">🇮🇹 Italiano</option>
+          <option value="Swedish">🇸🇪 Svenska</option>
+          <option value="Korean">🇰🇷 한국어</option>
+          <option value="Arabic">🇸🇦 العربية</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" id="login-btn" onclick="login()" style="opacity:.4;pointer-events:none;">
+      <i class="ti ti-login"></i> <span id="l-signin">Sign in</span>
+    </button>
+    <p style="font-size:11px;color:#888780;text-align:center;margin-top:10px;" id="l-hint">Select your role and language to sign in</p>
+  </div>
+</div>
+</div>
+
+<!-- BUSINESS APP -->
+<div id="biz-app" style="display:none;">
+<div class="app-body">
+  <div class="steps">
+    <button class="step on" id="bstep-post" onclick="bizGo('post')"><i class="ti ti-help-circle"></i><span id="sn-post">Ask</span></button>
+    <button class="step locked" id="bstep-reviews" onclick="bizGo('reviews')"><i class="ti ti-users"></i><span id="sn-reviews">Reviews</span></button>
+    <button class="step locked" id="bstep-brief" onclick="bizGo('brief')"><i class="ti ti-file-description"></i><span id="sn-brief">Brief</span></button>
+    <button class="step locked" id="bstep-decide" onclick="bizGo('decide')"><i class="ti ti-gavel"></i><span id="sn-decide">Decide</span></button>
+    <button class="step locked" id="bstep-audit" onclick="bizGo('audit')"><i class="ti ti-shield-check"></i><span id="sn-audit">Audit</span></button>
+  </div>
+
+  <!-- POST -->
+  <div class="pane on" id="bpane-post">
+    <p style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:4px;" id="bp-title">Ask your question</p>
+    <p style="font-size:12px;color:#888780;margin-bottom:14px;" id="bp-sub">Type your decision, paste a Jira ticket, or paste an email. Experts receive and review it in their own language.</p>
+
+    <div class="imt-wrap">
+      <button class="imt on" id="tab-type" onclick="switchMode('type')"><i class="ti ti-pencil"></i> <span id="imt-type-lbl">Type</span></button>
+      <button class="imt" id="tab-jira" onclick="switchMode('jira')"><i class="ti ti-link"></i> Jira</button>
+      <button class="imt" id="tab-email" onclick="switchMode('email')"><i class="ti ti-mail"></i> <span id="imt-email-lbl">Email</span></button>
+    </div>
+
+    <!-- TYPE -->
+    <div class="ip on" id="ip-type">
+      <span class="lbl" id="q-lbl">Your decision question</span>
+      <textarea id="biz-q" rows="4" id="biz-q" placeholder="Type your decision question here..."></textarea>
+      <div style="margin-top:8px;"><span class="lbl">Quick examples</span>
+        <div>
+          <span class="exch" onclick="setQ(0)">🔄 Chip supplier?</span>
+          <span class="exch" onclick="setQ(1)">🏭 €2M cleanroom?</span>
+          <span class="exch" onclick="setQ(2)">🔐 2FA mandate?</span>
+          <span class="exch" onclick="setQ(3)">👥 Hire engineers?</span>
+          <span class="exch" onclick="setQ(4)">🤖 AI detection?</span>
+        </div>
+      </div>
+      <div id="type-translated" style="display:none;margin-top:8px;">
+        <span class="orig-label" id="type-trans-lbl">English version (sent to experts who need it):</span>
+        <div class="translated-box" id="type-trans-box"></div>
+      </div>
+      <button class="btn" onclick="postFromType()"><i class="ti ti-send"></i> <span id="post-btn-lbl">Post for expert review</span></button>
+    </div>
+
+    <!-- JIRA -->
+    <div class="ip" id="ip-jira">
+      <span class="lbl">Jira ticket URL or ID</span>
+      <input type="text" id="jira-in" placeholder="SUPPLY-2847" />
+      <div style="margin-top:4px;"><div><span class="exch" onclick="setJira('SUPPLY-2847')">SUPPLY-2847</span><span class="exch" onclick="setJira('SEC-0391')">SEC-0391</span><span class="exch" onclick="setJira('HR-1102')">HR-1102</span><span class="exch" onclick="setJira('OPS-5503')">OPS-5503</span><span class="exch" onclick="setJira('FIN-0228')">FIN-0228</span></div></div>
+      <button class="btn" style="margin-top:8px;" onclick="parseJira()"><i class="ti ti-download"></i> Extract from Jira <div class="ld" id="jira-ld"><span></span><span></span><span></span></div></button>
+      <div class="pp" id="jira-pp"></div>
+    </div>
+
+    <!-- EMAIL -->
+    <div class="ip" id="ip-email">
+      <span class="lbl" id="email-lbl">Paste email thread</span>
+      <textarea id="email-in" rows="5" placeholder="From: sarah.m@infineon.com&#10;Subject: Decision needed..."></textarea>
+      <div style="margin-top:4px;"><span class="exch" onclick="setEmail('supplier')">Supplier</span><span class="exch" onclick="setEmail('security')">2FA</span><span class="exch" onclick="setEmail('hiring')">Hiring</span><span class="exch" onclick="setEmail('finance')">Cleanroom</span></div>
+      <button class="btn" style="margin-top:8px;" onclick="parseEmail()"><i class="ti ti-mail-forward"></i> Extract <div class="ld" id="email-ld"><span></span><span></span><span></span></div></button>
+      <div class="pp" id="email-pp"></div>
+    </div>
+
+    <!-- CONFIRM -->
+    <div class="card" id="confirm-card" style="display:none;margin-top:10px;">
+      <p style="font-size:12px;font-weight:500;color:#1a1a1a;margin-bottom:8px;" id="confirm-title">Confirm & post</p>
+      <span class="lbl" id="confirm-q-lbl">Decision question</span>
+      <textarea id="final-q" rows="3" style="margin-bottom:8px;"></textarea>
+      <div id="confirm-translated" style="display:none;margin-bottom:8px;">
+        <span class="orig-label" id="confirm-trans-lbl">English version:</span>
+        <div class="translated-box" id="confirm-trans-box"></div>
+      </div>
+      <div class="g2">
+        <div><span class="lbl" id="dom-lbl">Domain</span>
+          <select id="biz-dom"><option>Supply chain</option><option>Engineering</option><option>Finance</option><option>Quality assurance</option><option>Operations</option><option>HR & people</option><option>Cybersecurity</option></select>
+        </div>
+        <div><span class="lbl" id="urg-lbl">Urgency</span>
+          <select id="biz-urg"><option>High</option><option>Medium</option><option>Low</option></select>
+        </div>
+      </div>
+      <button class="btn" onclick="postQuestion()"><i class="ti ti-send"></i> <span id="confirm-post-lbl">Post for expert review</span></button>
+    </div>
+
+    <!-- SUCCESS -->
+    <div id="post-done" style="display:none;" class="card">
+      <div style="text-align:center;padding:8px;">
+        <i class="ti ti-circle-check" style="font-size:36px;color:#0F6E56;display:block;margin-bottom:8px;"></i>
+        <p style="font-size:14px;font-weight:500;color:#0F6E56;margin-bottom:6px;" id="post-done-title">Question posted successfully</p>
+        <div style="background:#f7f7f5;border-radius:8px;padding:10px;margin-bottom:12px;text-align:left;">
+          <p style="font-size:12px;font-weight:500;color:#1a1a1a;" id="post-q-summary"></p>
+          <div style="margin-top:5px;" id="post-meta-summary"></div>
+        </div>
+        <p style="font-size:12px;color:#888780;margin-bottom:12px;" id="post-done-sub">Experts will receive this question in their own language and can now add their review.</p>
+        <button class="btn" onclick="bizGo('reviews')"><i class="ti ti-users"></i> <span id="view-reviews-lbl">View expert reviews</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REVIEWS -->
+  <div class="pane" id="bpane-reviews">
+    <p style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:4px;" id="rev-title">Expert reviews</p>
+    <p style="font-size:12px;color:#888780;margin-bottom:12px;" id="rev-sub">Reviews submitted by experts in their native languages. Translated for you below.</p>
+    <div class="calt" style="border-left:3px solid #007A73;border-radius:0 10px 10px 0;">
+      <p style="font-size:10px;color:#888780;margin-bottom:2px;" id="rev-q-lbl">Decision question</p>
+      <p style="font-size:13px;font-weight:500;color:#007A73;" id="reviews-q">—</p>
+      <div style="margin-top:4px;" id="reviews-meta"></div>
+    </div>
+    <div id="biz-reviews-list"><div class="calt" style="text-align:center;"><p style="font-size:12px;color:#888780;padding:10px;" id="no-reviews-msg">No expert reviews yet.</p></div></div>
+    <div id="biz-gen-btn" style="display:none;"><button class="btn" onclick="generateBrief()"><i class="ti ti-file-description"></i> <span id="gen-brief-lbl">Generate decision brief</span></button></div>
+  </div>
+
+  <!-- BRIEF -->
+  <div class="pane" id="bpane-brief">
+    <p style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:4px;" id="brief-title">Decision brief</p>
+    <p style="font-size:12px;color:#888780;margin-bottom:12px;" id="brief-sub">Expert inputs synthesised for you in your language.</p>
+    <div id="brief-content"></div>
+    <div id="brief-actions" style="display:none;"><button class="btn" onclick="bizGo('decide')"><i class="ti ti-gavel"></i> <span id="make-dec-lbl">Make your decision →</span></button></div>
+  </div>
+
+  <!-- DECIDE -->
+  <div class="pane" id="bpane-decide">
+    <p style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:4px;" id="dec-title">Make your decision</p>
+    <p style="font-size:12px;color:#888780;margin-bottom:12px;" id="dec-sub">You have read the expert brief. Choose your action. This is recorded in the audit log.</p>
+    <div class="card" style="background:#e6f4f3;border-color:#007A73;">
+      <p style="font-size:11px;color:#888780;margin-bottom:2px;" id="dec-q-lbl">Decision question</p>
+      <p style="font-size:13px;font-weight:500;color:#007A73;" id="decide-q">—</p>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <p style="font-size:12px;font-weight:500;color:#1a1a1a;" id="conf-lbl">Overall expert confidence</p>
+        <span style="font-size:18px;font-weight:500;" id="decide-conf-val">—</span>
+      </div>
+      <div class="cbar"><div class="cfill" id="decide-conf-bar" style="width:0%;"></div></div>
+      <p style="font-size:11px;color:#888780;margin-top:4px;" id="decide-conf-label">—</p>
+    </div>
+    <div id="decide-conflict-box"></div>
+    <div class="card" style="background:#f7f7f5;">
+      <p style="font-size:12px;font-weight:500;color:#1a1a1a;margin-bottom:4px;"><i class="ti ti-sparkles"></i> <span id="ai-rec-lbl">AI recommendation</span></p>
+      <p style="font-size:12px;color:#5f5e5a;" id="decide-rec">—</p>
+    </div>
+    <div class="card">
+      <span class="lbl" id="notes-lbl">Your notes (optional)</span>
+      <textarea id="decide-notes" rows="2"></textarea>
+    </div>
+    <p style="font-size:12px;font-weight:500;color:#1a1a1a;margin-bottom:6px;" id="your-dec-lbl">Your decision</p>
+    <div class="dbtns">
+      <button class="dbtn d-ap" id="btn-approve" onclick="makeDecision('approve')"><i class="ti ti-circle-check"></i><span id="btn-approve-lbl">Approve</span></button>
+      <button class="dbtn d-rj" id="btn-reject" onclick="makeDecision('reject')"><i class="ti ti-circle-x"></i><span id="btn-reject-lbl">Reject</span></button>
+      <button class="dbtn d-es" id="btn-escalate" onclick="makeDecision('escalate')"><i class="ti ti-arrow-up-circle"></i><span id="btn-escalate-lbl">Escalate</span></button>
+    </div>
+    <div id="decide-result" style="display:none;margin-top:10px;"></div>
+  </div>
+
+  <!-- AUDIT -->
+  <div class="pane" id="bpane-audit">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <p style="font-size:15px;font-weight:500;color:#1a1a1a;"><i class="ti ti-shield-check"></i> <span id="audit-title">Audit log</span></p>
+      <button onclick="exportPDF()" style="background:#fff;color:#007A73;border:1px solid #007A73;padding:8px 12px;border-radius:8px;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:5px;"><i class="ti ti-file-type-pdf"></i> <span id="pdf-lbl">Export PDF</span></button>
+    </div>
+    <div class="card"><div id="biz-audit-log"><p style="font-size:12px;color:#888780;">No activity yet.</p></div></div>
+    <div class="calt"><p style="font-size:11px;color:#888780;" id="audit-note">Every action is timestamped and immutable. NIS2 & ISO 27001 compliant.</p></div>
+    <div class="card">
+      <p style="font-size:12px;font-weight:500;color:#1a1a1a;margin-bottom:6px;" id="new-q-title"><i class="ti ti-plus"></i> Post a new decision question</p>
+      <p style="font-size:11px;color:#888780;margin-bottom:10px;" id="new-q-sub">Want to ask another question? Reset and start a new decision cycle.</p>
+      <button class="btn-ghost" onclick="resetForNewQuestion()"><i class="ti ti-refresh"></i> <span id="new-q-btn-lbl">Post a new question</span></button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- EXPERT APP -->
+<div id="exp-app" style="display:none;">
+<div class="app-body">
+  <div class="exp-nav" style="padding:12px 16px;display:flex;align-items:center;gap:8px;">
+    <i class="ti ti-pencil-plus" style="color:#0F6E56;font-size:18px;"></i>
+    <span style="font-size:13px;font-weight:500;color:#007A73;" id="exp-nav-title">Add your review</span>
+  </div>
+  <div class="pane on" id="epane-review">
+    <p style="font-size:15px;font-weight:500;color:#1a1a1a;margin-bottom:4px;" id="exp-title">Add your review</p>
+    <p style="font-size:12px;color:#888780;margin-bottom:14px;" id="exp-sub">You have received a decision question. Read it in your language, write your expert assessment, and submit.</p>
+
+    <!-- NOTIFICATION -->
+    <div id="exp-notif" style="display:none;background:#e6f4f3;border:1px solid #007A73;border-radius:10px;padding:10px 14px;margin-bottom:12px;align-items:center;gap:10px;">
+      <div style="width:32px;height:32px;border-radius:50%;background:#007A73;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="ti ti-bell" style="color:#fff;font-size:15px;"></i>
+      </div>
+      <div>
+        <p style="font-size:12px;font-weight:500;color:#005a56;margin-bottom:2px;" id="notif-title">New decision question assigned to you</p>
+        <p style="font-size:11px;color:#005a56;" id="notif-sub">A business user has posted a decision that needs your expert review.</p>
+      </div>
+    </div>
+
+    <!-- QUESTION IN EXPERT LANGUAGE -->
+    <div class="calt" style="border-left:3px solid #007A73;border-radius:0 10px 10px 0;margin-bottom:14px;">
+      <p style="font-size:10px;color:#888780;margin-bottom:6px;" id="exp-q-lbl">Decision question (in your language)</p>
+      <p style="font-size:14px;font-weight:500;color:#007A73;line-height:1.6;" id="exp-q-text">—</p>
+      <div style="margin-top:6px;" id="exp-q-meta"></div>
+      <div id="exp-q-orig" style="display:none;margin-top:8px;">
+        <span class="orig-label" id="exp-orig-lbl">Original (English):</span>
+        <p style="font-size:12px;color:#888780;font-style:italic;" id="exp-q-orig-text"></p>
+      </div>
+      <div id="exp-no-q" style="display:none;margin-top:6px;">
+        <p style="font-size:11px;color:#854F0B;background:#FAEEDA;padding:8px 10px;border-radius:8px;" id="no-q-msg">No question has been posted yet. Please wait for the business user to post a decision question.</p>
+      </div>
+    </div>
+
+    <!-- REVIEW FORM -->
+    <div class="card" id="exp-form">
+      <p style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:12px;"><i class="ti ti-user"></i> <span id="your-details-lbl">Your details</span></p>
+      <div class="g2">
+        <div><span class="lbl" id="exp-name-lbl">Your name *</span><input type="text" id="exp-name" /></div>
+        <div><span class="lbl" id="exp-role-lbl">Your role *</span>
+          <select id="exp-role">
+            <option value="">Select role...</option>
+            <option>QA Automation Lead</option><option>Supply Chain Lead</option>
+            <option>Hardware Engineer</option><option>Software Engineer</option>
+            <option>Finance Controller</option><option>Compliance Officer</option>
+            <option>Security Architect</option><option>IT Infrastructure Lead</option>
+            <option>Operations Lead</option><option>HR Business Partner</option>
+            <option>Data Scientist</option><option>Process Engineer</option>
+            <option>Project Manager</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <span class="lbl" id="exp-stance-lbl">Your stance</span>
+        <select id="exp-stance" onchange="calcConf()">
+          <option value="support" id="stance-support">Support — I recommend proceeding</option>
+          <option value="conditional" id="stance-conditional">Conditional — proceed with conditions</option>
+          <option value="against" id="stance-against">Against — I do not recommend this</option>
+          <option value="neutral" id="stance-neutral">Neutral — I need more information</option>
+        </select>
+      </div>
+      <span class="lbl" id="exp-rec-lbl">Your expert recommendation *</span>
+      <textarea id="exp-text" rows="5" oninput="calcConf()" style="margin-bottom:12px;"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:12px;font-weight:500;color:#1a1a1a;" id="conf-slider-lbl">Your confidence level</span>
+        <span style="font-size:16px;font-weight:500;" id="conf-val">50%</span>
+      </div>
+      <input type="range" min="0" max="100" step="5" value="50" id="exp-conf" oninput="confSlider()" />
+      <div class="cbar"><div class="cfill" id="conf-fill" style="width:50%;background:#888780;"></div></div>
+      <div class="clbls"><span id="not-conf-lbl">Not confident</span><span id="full-conf-lbl">Fully confident</span></div>
+      <div class="chint gray" id="conf-hint">Write your assessment — confidence is calculated automatically.</div>
+      <div style="display:flex;align-items:flex-start;gap:6px;margin-top:12px;padding:8px 10px;background:#f7f7f5;border-radius:8px;">
+        <i class="ti ti-lock" style="color:#888780;font-size:14px;flex-shrink:0;margin-top:1px;"></i>
+        <p style="font-size:11px;color:#888780;" id="privacy-note">Your response is private until the business user generates the brief. You cannot see other experts' responses.</p>
+      </div>
+      <button class="btn" onclick="submitReview()"><i class="ti ti-send"></i> <span id="submit-review-lbl">Submit my review</span></button>
+    </div>
+
+    <!-- SUCCESS -->
+    <div id="exp-success" style="display:none;" class="card">
+      <div style="text-align:center;padding:10px;">
+        <i class="ti ti-circle-check" style="font-size:36px;color:#0F6E56;display:block;margin-bottom:8px;"></i>
+        <p style="font-size:15px;font-weight:500;color:#0F6E56;margin-bottom:6px;" id="thanks-title">Review submitted</p>
+        <p style="font-size:12px;color:#888780;margin-bottom:12px;">Thank you <strong id="exp-success-name"></strong>. <span id="thanks-sub">Your assessment has been recorded privately.</span></p>
+        <div style="background:#f7f7f5;border-radius:8px;padding:10px;margin-bottom:10px;text-align:left;">
+          <p style="font-size:11px;color:#888780;margin-bottom:3px;" id="your-submission-lbl">Your submission</p>
+          <p style="font-size:12px;font-weight:500;color:#1a1a1a;" id="exp-success-summary"></p>
+          <p style="font-size:12px;color:#5f5e5a;margin-top:6px;line-height:1.5;" id="exp-success-text"></p>
+        </div>
+        <p style="font-size:11px;color:#888780;" id="brief-note">The business user will see your response in the decision brief once they generate it.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+<script>
+// ===== LANGUAGE STRINGS =====
+const L={
+  English:{
+    title:'Welcome to Decision Bridge',sub:'Sign in with your role and language to continue',
+    bizTitle:'Business user',bizDesc:'Post questions · Read expert brief · Make decisions · Audit log',
+    expTitle:'Expert user',expDesc:'Receive decision question · Add your expert review · Submit confidence score',
+    nameLbl:'Your name',langLbl:'Your language',signin:'Sign in',hint:'Select your role and language to sign in',
+    askTitle:'Ask your question',askSub:'Type your decision, paste a Jira ticket, or paste an email. Experts receive and review it in their own language.',
+    qLbl:'Your decision question',postBtn:'Post for expert review',emailLbl:'Paste email thread',
+    confirmTitle:'Confirm & post',confirmQLbl:'Decision question',confirmTransLbl:'English version:',
+    domLbl:'Domain',urgLbl:'Urgency',confirmPostLbl:'Post for expert review',
+    postDoneTitle:'Question posted successfully',postDoneSub:'Experts will receive this question in their own language.',
+    viewReviews:'View expert reviews',
+    revTitle:'Expert reviews',revSub:'Reviews submitted by experts in their native languages.',
+    revQLbl:'Decision question',noReviews:'No expert reviews yet.',genBrief:'Generate decision brief',
+    briefTitle:'Decision brief',briefSub:'Expert inputs synthesised for you in your language.',makeDec:'Make your decision →',
+    decTitle:'Make your decision',decSub:'You have read the expert brief. Choose your action.',
+    decQLbl:'Decision question',confLbl:'Overall expert confidence',aiRecLbl:'AI recommendation',
+    notesLbl:'Your notes (optional)',yourDecLbl:'Your decision',
+    approve:'Approve',reject:'Reject',escalate:'Escalate',
+    auditTitle:'Audit log',pdfLbl:'Export PDF',auditNote:'Every action is timestamped and immutable. NIS2 & ISO 27001 compliant.',
+    newQTitle:'Post a new decision question',newQSub:'Want to ask another question? Reset and start a new cycle.',newQBtn:'Post a new question',
+    // Expert
+    expTitle2:'Add your review',expSub:'You have received a decision question. Read it in your language, write your assessment, and submit.',
+    notifTitle:'New decision question assigned to you',notifSub:'A business user has posted a decision that needs your expert review.',
+    expQLbl:'Decision question (in your language)',expOrigLbl:'Original (English):',
+    noQMsg:'No question posted yet. Please wait for the business user.',
+    yourDetails:'Your details',expNameLbl:'Your name *',expRoleLbl:'Your role *',expStanceLbl:'Your stance',
+    stanceSupport:'Support — I recommend proceeding',stanceCond:'Conditional — proceed with conditions',
+    stanceAgainst:'Against — I do not recommend',stanceNeutral:'Neutral — need more info',
+    expRecLbl:'Your expert recommendation *',confSliderLbl:'Your confidence level',
+    notConf:'Not confident',fullConf:'Fully confident',
+    privacyNote:'Your response is private until the business user generates the brief.',
+    submitReview:'Submit my review',
+    thanksTitle:'Review submitted',thanksSub:'Your assessment has been recorded privately.',
+    yourSubmission:'Your submission',briefNote:'The business user will see your response in the brief once generated.',
+    highConf:'High confidence — your recommendation carries strong weight.',
+    modConf:'Moderate confidence — noted with conditions.',
+    lowConf:'Low confidence — flagged as conflict in the brief.',
+    conflictDetected:'Expert conflict detected',conflictMsg:'Not all experts agree. Shown explicitly — not hidden.',
+    aiHigh:'Strong expert consensus. Evidence supports approval. Proceed with noted conditions.',
+    aiMod:'Moderate confidence. Review conditions raised by experts before approving.',
+    aiLow:'Low expert confidence. Do not approve without further investigation.',
+    aiConflict:'Experts not fully aligned. Consider escalating before approving.',
+    approved:'Decision approved',rejected:'Decision rejected',escalated:'Decision escalated',
+    approvedMsg:'You have approved this decision.',rejectedMsg:'You have rejected this decision.',escalatedMsg:'Escalated for senior review. Stakeholders will be notified.',
+    viewAudit:'View in audit log →',imtType:'Type',imtEmail:'Email'
+  },
+  German:{
+    title:'Willkommen bei Decision Bridge',sub:'Melden Sie sich mit Ihrer Rolle und Sprache an',
+    bizTitle:'Geschäftsnutzer',bizDesc:'Fragen stellen · Expertenbericht lesen · Entscheidungen treffen',
+    expTitle:'Expertennutzer',expDesc:'Entscheidungsfrage empfangen · Bewertung hinzufügen · Konfidenz abgeben',
+    nameLbl:'Ihr Name',langLbl:'Ihre Sprache',signin:'Anmelden',hint:'Wählen Sie Ihre Rolle und Sprache',
+    askTitle:'Ihre Frage stellen',askSub:'Geben Sie Ihre Entscheidung ein, fügen Sie einen Jira-Link oder eine E-Mail ein. Experten erhalten diese in ihrer Sprache.',
+    qLbl:'Ihre Entscheidungsfrage',postBtn:'Zur Expertenbewertung senden',emailLbl:'E-Mail-Thread einfügen',
+    confirmTitle:'Bestätigen & senden',confirmQLbl:'Entscheidungsfrage',confirmTransLbl:'Englische Version:',
+    domLbl:'Bereich',urgLbl:'Dringlichkeit',confirmPostLbl:'Zur Expertenbewertung senden',
+    postDoneTitle:'Frage erfolgreich gesendet',postDoneSub:'Experten erhalten diese Frage in ihrer eigenen Sprache.',
+    viewReviews:'Expertenbewertungen anzeigen',
+    revTitle:'Expertenbewertungen',revSub:'Von Experten in ihrer Muttersprache eingereichte Bewertungen.',
+    revQLbl:'Entscheidungsfrage',noReviews:'Noch keine Expertenbewertungen.',genBrief:'Entscheidungsbericht erstellen',
+    briefTitle:'Entscheidungsbericht',briefSub:'Experteneingaben für Sie zusammengefasst.',makeDec:'Ihre Entscheidung treffen →',
+    decTitle:'Ihre Entscheidung',decSub:'Sie haben den Expertenbericht gelesen. Wählen Sie Ihre Aktion.',
+    decQLbl:'Entscheidungsfrage',confLbl:'Durchschnittliche Expertenconfidenz',aiRecLbl:'KI-Empfehlung',
+    notesLbl:'Ihre Notizen (optional)',yourDecLbl:'Ihre Entscheidung',
+    approve:'Genehmigen',reject:'Ablehnen',escalate:'Eskalieren',
+    auditTitle:'Prüfprotokoll',pdfLbl:'PDF exportieren',auditNote:'Jede Aktion ist unveränderlich dokumentiert. NIS2 & ISO 27001 konform.',
+    newQTitle:'Neue Entscheidungsfrage stellen',newQSub:'Möchten Sie eine weitere Frage stellen?',newQBtn:'Neue Frage stellen',
+    expTitle2:'Ihre Bewertung hinzufügen',expSub:'Sie haben eine Entscheidungsfrage erhalten. Lesen Sie sie in Ihrer Sprache und geben Sie Ihre Einschätzung ab.',
+    notifTitle:'Neue Entscheidungsfrage für Sie',notifSub:'Ein Geschäftsnutzer hat eine Entscheidung gepostet, die Ihre Expertise benötigt.',
+    expQLbl:'Entscheidungsfrage (in Ihrer Sprache)',expOrigLbl:'Original (Englisch):',
+    noQMsg:'Noch keine Frage gepostet. Bitte warten Sie.',
+    yourDetails:'Ihre Angaben',expNameLbl:'Ihr Name *',expRoleLbl:'Ihre Rolle *',expStanceLbl:'Ihre Haltung',
+    stanceSupport:'Unterstützung — Ich empfehle es',stanceCond:'Bedingt — mit Bedingungen',
+    stanceAgainst:'Dagegen — Ich empfehle es nicht',stanceNeutral:'Neutral — benötige mehr Infos',
+    expRecLbl:'Ihre Expertenempfehlung *',confSliderLbl:'Ihr Konfidenzlevel',
+    notConf:'Nicht sicher',fullConf:'Völlig sicher',
+    privacyNote:'Ihre Antwort ist privat bis der Bericht erstellt wird.',
+    submitReview:'Bewertung einreichen',
+    thanksTitle:'Bewertung eingereicht',thanksSub:'Ihre Einschätzung wurde privat gespeichert.',
+    yourSubmission:'Ihre Einreichung',briefNote:'Der Geschäftsnutzer sieht Ihre Antwort im Bericht.',
+    highConf:'Hohe Konfidenz — Ihre Empfehlung hat großes Gewicht.',
+    modConf:'Mittlere Konfidenz — mit Bedingungen vermerkt.',
+    lowConf:'Niedrige Konfidenz — als Konflikt markiert.',
+    conflictDetected:'Expertenkonflikt erkannt',conflictMsg:'Nicht alle Experten sind einig. Explizit angezeigt.',
+    aiHigh:'Starker Expertenkonsens. Belege unterstützen die Genehmigung.',
+    aiMod:'Mittlere Konfidenz. Bedingungen vor der Genehmigung prüfen.',
+    aiLow:'Niedrige Expertenkonfidenz. Nicht ohne weitere Untersuchung genehmigen.',
+    aiConflict:'Experten nicht vollständig einig. Eskalation erwägen.',
+    approved:'Entscheidung genehmigt',rejected:'Entscheidung abgelehnt',escalated:'Entscheidung eskaliert',
+    approvedMsg:'Sie haben diese Entscheidung genehmigt.',rejectedMsg:'Sie haben diese Entscheidung abgelehnt.',escalatedMsg:'Für übergeordnete Prüfung eskaliert.',
+    viewAudit:'Im Prüfprotokoll anzeigen →',imtType:'Eingeben',imtEmail:'E-Mail'
+  },
+  Spanish:{
+    title:'Bienvenido a Decision Bridge',sub:'Inicia sesión con tu rol e idioma para continuar',
+    bizTitle:'Usuario de negocio',bizDesc:'Publicar preguntas · Leer resumen experto · Tomar decisiones',
+    expTitle:'Usuario experto',expDesc:'Recibir pregunta · Añadir revisión · Enviar puntuación de confianza',
+    nameLbl:'Tu nombre',langLbl:'Tu idioma',signin:'Iniciar sesión',hint:'Selecciona tu rol e idioma para continuar',
+    askTitle:'Haz tu pregunta',askSub:'Escribe tu decisión, pega un ticket Jira o un hilo de correo. Los expertos lo reciben en su idioma.',
+    qLbl:'Tu pregunta de decisión',postBtn:'Enviar para revisión experta',emailLbl:'Pegar hilo de correo',
+    confirmTitle:'Confirmar y publicar',confirmQLbl:'Pregunta de decisión',confirmTransLbl:'Versión en inglés:',
+    domLbl:'Dominio',urgLbl:'Urgencia',confirmPostLbl:'Enviar para revisión experta',
+    postDoneTitle:'Pregunta publicada correctamente',postDoneSub:'Los expertos recibirán esta pregunta en su propio idioma.',
+    viewReviews:'Ver revisiones de expertos',
+    revTitle:'Revisiones de expertos',revSub:'Revisiones enviadas por expertos en sus idiomas nativos.',
+    revQLbl:'Pregunta de decisión',noReviews:'Aún no hay revisiones de expertos.',genBrief:'Generar resumen de decisión',
+    briefTitle:'Resumen de decisión',briefSub:'Aportaciones de expertos sintetizadas para ti en tu idioma.',makeDec:'Toma tu decisión →',
+    decTitle:'Toma tu decisión',decSub:'Has leído el resumen experto. Elige tu acción.',
+    decQLbl:'Pregunta de decisión',confLbl:'Confianza promedio de expertos',aiRecLbl:'Recomendación IA',
+    notesLbl:'Tus notas (opcional)',yourDecLbl:'Tu decisión',
+    approve:'Aprobar',reject:'Rechazar',escalate:'Escalar',
+    auditTitle:'Registro de auditoría',pdfLbl:'Exportar PDF',auditNote:'Cada acción está registrada de forma inmutable. Cumple NIS2 e ISO 27001.',
+    newQTitle:'Publicar nueva pregunta de decisión',newQSub:'¿Quieres hacer otra pregunta?',newQBtn:'Publicar nueva pregunta',
+    expTitle2:'Añade tu revisión',expSub:'Has recibido una pregunta de decisión. Léela en tu idioma y envía tu evaluación.',
+    notifTitle:'Nueva pregunta de decisión asignada',notifSub:'Un usuario de negocio ha publicado una decisión que necesita tu revisión experta.',
+    expQLbl:'Pregunta de decisión (en tu idioma)',expOrigLbl:'Original (inglés):',
+    noQMsg:'Aún no se ha publicado ninguna pregunta. Por favor espera.',
+    yourDetails:'Tus datos',expNameLbl:'Tu nombre *',expRoleLbl:'Tu rol *',expStanceLbl:'Tu postura',
+    stanceSupport:'A favor — recomiendo proceder',stanceCond:'Condicional — proceder con condiciones',
+    stanceAgainst:'En contra — no lo recomiendo',stanceNeutral:'Neutral — necesito más información',
+    expRecLbl:'Tu recomendación experta *',confSliderLbl:'Tu nivel de confianza',
+    notConf:'No seguro',fullConf:'Totalmente seguro',
+    privacyNote:'Tu respuesta es privada hasta que el usuario de negocio genere el resumen.',
+    submitReview:'Enviar mi revisión',
+    thanksTitle:'Revisión enviada',thanksSub:'Tu evaluación ha sido registrada de forma privada.',
+    yourSubmission:'Tu envío',briefNote:'El usuario de negocio verá tu respuesta en el resumen una vez generado.',
+    highConf:'Alta confianza — tu recomendación tiene gran peso.',
+    modConf:'Confianza moderada — registrada con condiciones.',
+    lowConf:'Baja confianza — marcada como conflicto en el resumen.',
+    conflictDetected:'Conflicto de expertos detectado',conflictMsg:'No todos los expertos están de acuerdo. Mostrado explícitamente.',
+    aiHigh:'Fuerte consenso de expertos. La evidencia apoya la aprobación.',
+    aiMod:'Confianza moderada. Revisa las condiciones antes de aprobar.',
+    aiLow:'Baja confianza de expertos. No aprobar sin más investigación.',
+    aiConflict:'Expertos no totalmente alineados. Considera escalar antes de aprobar.',
+    approved:'Decisión aprobada',rejected:'Decisión rechazada',escalated:'Decisión escalada',
+    approvedMsg:'Has aprobado esta decisión.',rejectedMsg:'Has rechazado esta decisión.',escalatedMsg:'Escalada para revisión superior.',
+    viewAudit:'Ver en registro de auditoría →',imtType:'Escribir',imtEmail:'Correo'
+  },
+  Tamil:{
+    title:'Decision Bridge-க்கு வரவேற்கிறோம்',sub:'உங்கள் பங்கு மற்றும் மொழியுடன் உள்நுழையவும்',
+    bizTitle:'வணிக பயனர்',bizDesc:'கேள்விகள் இடுக · நிபுணர் சுருக்கம் படிக்க · முடிவுகள் எடுக்க',
+    expTitle:'நிபுணர் பயனர்',expDesc:'கேள்வியை பெறுக · மதிப்பாய்வு சேர்க்க · நம்பிக்கை மதிப்பெண் சமர்ப்பிக்க',
+    nameLbl:'உங்கள் பெயர்',langLbl:'உங்கள் மொழி',signin:'உள்நுழைக',hint:'உங்கள் பங்கு மற்றும் மொழியை தேர்ந்தெடுக்கவும்',
+    askTitle:'உங்கள் கேள்வியை கேளுங்கள்',askSub:'உங்கள் முடிவை தட்டச்சு செய்யுங்கள். நிபுணர்கள் அவர்கள் மொழியில் பெறுவார்கள்.',
+    qLbl:'உங்கள் முடிவு கேள்வி',postBtn:'நிபுணர் மதிப்பாய்வுக்கு அனுப்பவும்',emailLbl:'மின்னஞ்சல் பதிவிடவும்',
+    confirmTitle:'உறுதிப்படுத்தி இடுக',confirmQLbl:'முடிவு கேள்வி',confirmTransLbl:'ஆங்கில பதிப்பு:',
+    domLbl:'துறை',urgLbl:'அவசரம்',confirmPostLbl:'நிபுணர் மதிப்பாய்வுக்கு அனுப்பவும்',
+    postDoneTitle:'கேள்வி வெற்றிகரமாக இடப்பட்டது',postDoneSub:'நிபுணர்கள் அவர்கள் மொழியில் இந்த கேள்வியை பெறுவார்கள்.',
+    viewReviews:'நிபுணர் மதிப்பாய்வுகளை காண்க',
+    revTitle:'நிபுணர் மதிப்பாய்வுகள்',revSub:'நிபுணர்கள் அவர்கள் தாய்மொழியில் சமர்ப்பித்த மதிப்பாய்வுகள்.',
+    revQLbl:'முடிவு கேள்வி',noReviews:'இன்னும் நிபுணர் மதிப்பாய்வுகள் இல்லை.',genBrief:'முடிவு சுருக்கம் உருவாக்கவும்',
+    briefTitle:'முடிவு சுருக்கம்',briefSub:'உங்கள் மொழியில் நிபுணர் உள்ளீடுகள் தொகுக்கப்பட்டுள்ளன.',makeDec:'உங்கள் முடிவை எடுங்கள் →',
+    decTitle:'உங்கள் முடிவை எடுங்கள்',decSub:'நிபுணர் சுருக்கத்தை படித்தீர்கள். உங்கள் நடவடிக்கையை தேர்வு செய்யுங்கள்.',
+    decQLbl:'முடிவு கேள்வி',confLbl:'ஒட்டுமொத்த நிபுணர் நம்பிக்கை',aiRecLbl:'AI பரிந்துரை',
+    notesLbl:'உங்கள் குறிப்புகள் (விருப்பமானது)',yourDecLbl:'உங்கள் முடிவு',
+    approve:'அனுமதி',reject:'நிராகரி',escalate:'மேல்முறையீடு',
+    auditTitle:'தணிக்கை பதிவு',pdfLbl:'PDF ஏற்றுமதி',auditNote:'ஒவ்வொரு செயலும் மாற்ற முடியாமல் பதிவு செய்யப்படுகிறது.',
+    newQTitle:'புதிய முடிவு கேள்வி இடுக',newQSub:'மற்றொரு கேள்வி கேட்க விரும்புகிறீர்களா?',newQBtn:'புதிய கேள்வி இடுக',
+    expTitle2:'உங்கள் மதிப்பாய்வை சேர்க்கவும்',expSub:'நீங்கள் ஒரு முடிவு கேள்வியை பெற்றுள்ளீர்கள். உங்கள் மொழியில் படிக்கவும்.',
+    notifTitle:'புதிய முடிவு கேள்வி உங்களுக்கு ஒதுக்கப்பட்டுள்ளது',notifSub:'ஒரு வணிக பயனர் உங்கள் நிபுணர் மதிப்பாய்வு தேவைப்படும் முடிவை இட்டுள்ளார்.',
+    expQLbl:'முடிவு கேள்வி (உங்கள் மொழியில்)',expOrigLbl:'மூலம் (ஆங்கிலம்):',
+    noQMsg:'இன்னும் கேள்வி இடப்படவில்லை. வணிக பயனர் இடும்வரை காத்திருக்கவும்.',
+    yourDetails:'உங்கள் விவரங்கள்',expNameLbl:'உங்கள் பெயர் *',expRoleLbl:'உங்கள் பங்கு *',expStanceLbl:'உங்கள் நிலைப்பாடு',
+    stanceSupport:'ஆதரவு — தொடர பரிந்துரைக்கிறேன்',stanceCond:'நிபந்தனை — நிபந்தனைகளுடன் தொடரவும்',
+    stanceAgainst:'எதிர்ப்பு — பரிந்துரைக்கவில்லை',stanceNeutral:'நடுநிலை — மேலும் தகவல் தேவை',
+    expRecLbl:'உங்கள் நிபுணர் பரிந்துரை *',confSliderLbl:'உங்கள் நம்பிக்கை அளவு',
+    notConf:'நம்பிக்கை இல்லை',fullConf:'முழு நம்பிக்கை',
+    privacyNote:'சுருக்கம் உருவாக்கப்படும் வரை உங்கள் பதில் தனிப்பட்டதாக இருக்கும்.',
+    submitReview:'என் மதிப்பாய்வை சமர்ப்பிக்கவும்',
+    thanksTitle:'மதிப்பாய்வு சமர்ப்பிக்கப்பட்டது',thanksSub:'உங்கள் மதிப்பீடு தனிப்பட்ட முறையில் பதிவு செய்யப்பட்டது.',
+    yourSubmission:'உங்கள் சமர்ப்பிப்பு',briefNote:'வணிக பயனர் சுருக்கம் உருவாக்கியவுடன் உங்கள் பதிலை காண்பார்.',
+    highConf:'அதிக நம்பிக்கை — உங்கள் பரிந்துரை அதிக முக்கியத்துவம் கொண்டது.',
+    modConf:'மிதமான நம்பிக்கை — நிபந்தனைகளுடன் குறிப்பிடப்படும்.',
+    lowConf:'குறைந்த நம்பிக்கை — சுருக்கத்தில் முரண்பாடாக கொடியிடப்படும்.',
+    conflictDetected:'நிபுணர் முரண்பாடு கண்டறியப்பட்டது',conflictMsg:'அனைத்து நிபுணர்களும் உடன்படவில்லை. வெளிப்படையாக காட்டப்பட்டுள்ளது.',
+    aiHigh:'வலுவான நிபுணர் ஒருமித்த கருத்து. அனுமதிக்கான சான்றுகள் உள்ளன.',
+    aiMod:'மிதமான நம்பிக்கை. நிபந்தனைகளை சரிபார்க்கவும்.',
+    aiLow:'குறைந்த நிபுணர் நம்பிக்கை. மேலும் விசாரணை இல்லாமல் அனுமதிக்க வேண்டாம்.',
+    aiConflict:'நிபுணர்கள் முழுமையாக ஒத்துக்கொள்ளவில்லை. மேல்முறையீடு பரிசீலிக்கவும்.',
+    approved:'முடிவு அனுமதிக்கப்பட்டது',rejected:'முடிவு நிராகரிக்கப்பட்டது',escalated:'முடிவு மேல்முறையீடு செய்யப்பட்டது',
+    approvedMsg:'இந்த முடிவை அனுமதித்துள்ளீர்கள்.',rejectedMsg:'இந்த முடிவை நிராகரித்துள்ளீர்கள்.',escalatedMsg:'மூத்த மதிப்பாய்வுக்கு மேல்முறையீடு செய்யப்பட்டது.',
+    viewAudit:'தணிக்கை பதிவில் காண்க →',imtType:'தட்டச்சு',imtEmail:'மின்னஞ்சல்'
+  }
+};
+
+// Add remaining languages pointing to English as fallback
+['Hindi','Mandarin','Japanese','French','Italian','Swedish','Korean','Arabic'].forEach(lang=>{L[lang]=L.English;});
+
+// ===== QUESTION TRANSLATIONS =====
+const QUESTIONS=[
+  {en:'Should we switch to a new chip supplier for our next production cycle?',
+   German:'Sollen wir für unseren nächsten Produktionszyklus zu einem neuen Chip-Lieferanten wechseln?',
+   Tamil:'நாம் அடுத்த உற்பத்தி சுழற்சிக்கு புதிய சிப் சப்ளையருக்கு மாற வேண்டுமா?',
+   Spanish:'¿Deberíamos cambiar a un nuevo proveedor de chips para nuestro próximo ciclo de producción?',
+   Hindi:'क्या हमें अगले उत्पादन चक्र के लिए नए चिप आपूर्तिकर्ता पर स्विच करना चाहिए?',
+   French:'Devrions-nous passer à un nouveau fournisseur de puces pour notre prochain cycle de production ?',
+   Japanese:'次の生産サイクルに向けて新しいチップサプライヤーに切り替えるべきでしょうか？',
+   Mandarin:'我们是否应该在下一个生产周期切换到新的芯片供应商？'},
+  {en:'Should we approve the €2M cleanroom equipment investment?',
+   German:'Sollen wir die Investition von 2 Mio. € in Reinraumausrüstung genehmigen?',
+   Tamil:'€2M சுத்தமான அறை உபகரண முதலீட்டை அனுமதிக்க வேண்டுமா?',
+   Spanish:'¿Deberíamos aprobar la inversión de 2 millones de euros en equipos de sala limpia?',
+   Hindi:'क्या हमें €2M क्लीनरूम उपकरण निवेश को मंजूरी देनी चाहिए?',
+   French:'Devrions-nous approuver l\'investissement de 2 M€ en équipements de salle blanche ?',
+   Japanese:'200万ユーロのクリーンルーム設備投資を承認すべきでしょうか？',
+   Mandarin:'我们是否应该批准200万欧元的洁净室设备投资？'},
+  {en:'Should we implement mandatory 2FA across all systems by Q3?',
+   German:'Sollen wir bis Q3 eine obligatorische Zwei-Faktor-Authentifizierung in allen Systemen einführen?',
+   Tamil:'Q3 வரை அனைத்து அமைப்புகளிலும் கட்டாய 2FA அமல்படுத்த வேண்டுமா?',
+   Spanish:'¿Deberíamos implementar la autenticación 2FA obligatoria en todos los sistemas antes del Q3?',
+   Hindi:'क्या हमें Q3 तक सभी प्रणालियों में अनिवार्य 2FA लागू करना चाहिए?',
+   French:'Devrions-nous mettre en place une 2FA obligatoire sur tous les systèmes avant le T3 ?',
+   Japanese:'Q3までに全システムに必須の2FAを導入すべきでしょうか？',
+   Mandarin:'我们是否应该在第三季度前在所有系统中强制实施双因素认证？'},
+  {en:'Should we hire 15 embedded software engineers in Q4?',
+   German:'Sollen wir im Q4 15 Embedded-Software-Ingenieure einstellen?',
+   Tamil:'Q4 இல் 15 embedded software பொறியாளர்களை நியமிக்க வேண்டுமா?',
+   Spanish:'¿Deberíamos contratar 15 ingenieros de software embebido en el Q4?',
+   Hindi:'क्या हमें Q4 में 15 embedded software इंजीनियरों को काम पर रखना चाहिए?',
+   French:'Devrions-nous recruter 15 ingénieurs logiciel embarqué au T4 ?',
+   Japanese:'Q4に組み込みソフトウェアエンジニアを15人採用すべきでしょうか？',
+   Mandarin:'我们是否应该在第四季度招聘15名嵌入式软件工程师？'},
+  {en:'Should we adopt AI defect detection on the production line?',
+   German:'Sollen wir KI-gestützte Fehlererkennung in der Produktionslinie einführen?',
+   Tamil:'உற்பத்தி வரிசையில் AI குறைபாடு கண்டறிதல் பயன்படுத்த வேண்டுமா?',
+   Spanish:'¿Deberíamos adoptar la detección de defectos por IA en la línea de producción?',
+   Hindi:'क्या हमें उत्पादन लाइन पर AI दोष पहचान अपनाना चाहिए?',
+   French:'Devrions-nous adopter la détection de défauts par IA sur la ligne de production ?',
+   Japanese:'生産ラインにAI欠陥検出を導入すべきでしょうか？',
+   Mandarin:'我们是否应该在生产线上采用AI缺陷检测？'}
+];
+
+const FLAGS={English:'🇬🇧',German:'🇩🇪',Tamil:'🇮🇳',Hindi:'🇮🇳',Spanish:'🇪🇸',Mandarin:'🇨🇳',Japanese:'🇯🇵',French:'🇫🇷',Italian:'🇮🇹',Swedish:'🇸🇪',Korean:'🇰🇷',Arabic:'🇸🇦'};
+
+const JD={
+  'SUPPLY-2847':{q:QUESTIONS[0].en,dom:'Supply chain',urg:'High',title:'[SUPPLY-2847] Chip supplier evaluation Q3',reporter:'Sarah M.',assignee:'Klaus M.',tags:['supplier','Q3']},
+  'SEC-0391':{q:QUESTIONS[2].en,dom:'Cybersecurity',urg:'High',title:'[SEC-0391] 2FA mandatory rollout',reporter:'Erik S.',assignee:'Yuki T.',tags:['security','NIS2']},
+  'HR-1102':{q:QUESTIONS[3].en,dom:'HR & people',urg:'Medium',title:'[HR-1102] Q4 headcount expansion',reporter:'Julia H.',assignee:'Thomas K.',tags:['hiring','Q4']},
+  'OPS-5503':{q:QUESTIONS[4].en,dom:'Operations',urg:'Low',title:'[OPS-5503] AI defect detection pilot',reporter:'Nina F.',assignee:'Lars H.',tags:['AI','quality']},
+  'FIN-0228':{q:QUESTIONS[1].en,dom:'Finance',urg:'Medium',title:'[FIN-0228] Capex — cleanroom equipment',reporter:'Marcus T.',assignee:'Lena B.',tags:['capex','Dresden']}
+};
+const ED={
+  supplier:{raw:`From: sarah.m@infineon.com\nSubject: URGENT: chip supplier switch\n\nHi team, current chip supplier has had 3 delays. Need decision on switching to AlphaChip before Q3.\nPlease advise. — Sarah`,q:QUESTIONS[0].en,dom:'Supply chain',urg:'High',from:'sarah.m@infineon.com',subject:'URGENT: chip supplier switch'},
+  security:{raw:`From: erik.s@infineon.com\nSubject: NIS2 — 2FA mandate\n\nAll, NIS2 audit flagged us for not having mandatory 2FA. Need decision by Friday. — Erik`,q:QUESTIONS[2].en,dom:'Cybersecurity',urg:'High',from:'erik.s@infineon.com',subject:'NIS2 — 2FA mandate'},
+  hiring:{raw:`From: julia.h@infineon.com\nSubject: Q4 headcount — embedded SW\n\nHi all, requesting approval to hire 15 embedded engineers in Dresden. Team at 112% capacity. — Julia`,q:QUESTIONS[3].en,dom:'HR & people',urg:'Medium',from:'julia.h@infineon.com',subject:'Q4 headcount — embedded SW'},
+  finance:{raw:`From: marcus.t@infineon.com\nSubject: Capex — cleanroom\n\nBoard, requesting €2M for new cleanroom equipment. ROI 4.2 years. Request approval. — Marcus`,q:QUESTIONS[1].en,dom:'Finance',urg:'Medium',from:'marcus.t@infineon.com',subject:'Capex — cleanroom'}
+};
+
+// ===== STATE =====
+let role='',userName='',userLang='English',finalDecision='';
+let question={q:'',qEn:'',dom:'',urg:'',poster:'',posterLang:''};
+let reviews=[],auditLog=[];
+
+function t(key){return (L[userLang]||L.English)[key]||L.English[key]||key;}
+
+function getQInLang(qEn,lang){
+  const found=QUESTIONS.find(q=>q.en===qEn);
+  if(!found)return qEn;
+  return found[lang]||qEn;
+}
+
+// ===== LOGIN =====
+function pickRole(r){
+  role=r;
+  document.getElementById('rc-biz').classList.toggle('sel',r==='business');
+  document.getElementById('rc-exp').classList.toggle('sel',r==='expert');
+  const btn=document.getElementById('login-btn');
+  btn.style.opacity='1';btn.style.pointerEvents='auto';
+}
+
+function applyLoginLang(){
+  userLang=document.getElementById('login-lang').value;
+  const s=L[userLang]||L.English;
+  document.getElementById('l-title').textContent=s.title;
+  document.getElementById('l-sub').textContent=s.sub;
+  document.getElementById('rc-biz-title').textContent=s.bizTitle;
+  document.getElementById('rc-biz-desc').textContent=s.bizDesc;
+  document.getElementById('rc-exp-title').textContent=s.expTitle;
+  document.getElementById('rc-exp-desc').textContent=s.expDesc;
+  document.getElementById('l-name-lbl').textContent=s.nameLbl;
+  document.getElementById('l-lang-lbl').textContent=s.langLbl;
+  document.getElementById('l-signin').textContent=s.signin;
+  document.getElementById('l-hint').textContent=s.hint;
+}
+
+function login(){
+  const name=document.getElementById('login-name').value.trim();
+  if(!role){alert('Please select a role / Bitte wählen Sie eine Rolle / Por favor selecciona un rol');return;}
+  if(!name){alert('Please enter your name');return;}
+  userName=name;
+  userLang=document.getElementById('login-lang').value;
+  document.getElementById('login-screen').style.display='none';
+  const flag=FLAGS[userLang]||'🌍';
+  document.getElementById('tb-lang').textContent=flag+' '+userLang;
+  document.getElementById('tb-lang').style.display='inline';
+  document.getElementById('tb-role').style.display='inline-block';
+  document.getElementById('tb-user').style.display='inline';
+  document.getElementById('logout-btn').style.display='inline-block';
+  document.getElementById('tb-user').textContent=name;
+  if(role==='business'){
+    document.getElementById('tb-role').textContent=t('bizTitle');
+    document.getElementById('tb-role').style.background='#005a56';
+    document.getElementById('tb-role').style.border='1px solid rgba(0,122,115,0.5)';
+    document.getElementById('biz-app').style.display='block';
+    applyBizLang();
+    addAudit(t('bizTitle')+' signed in: '+name, userLang+' · '+flag);
+  } else {
+    document.getElementById('tb-role').textContent=t('expTitle');
+    document.getElementById('tb-role').style.background='#005a56';
+    document.getElementById('tb-role').style.border='1px solid rgba(0,122,115,0.5)';
+    document.getElementById('exp-app').style.display='block';
+    applyExpLang();
+    loadExpQuestion();
+    addAudit(t('expTitle')+' signed in: '+name, userLang+' · '+flag);
+  }
+}
+
+function logout(){
+  role='';userName='';userLang='English';
+  document.getElementById('login-screen').style.display='block';
+  document.getElementById('biz-app').style.display='none';
+  document.getElementById('exp-app').style.display='none';
+  ['tb-lang','tb-role','tb-user','logout-btn'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('rc-biz').classList.remove('sel');
+  document.getElementById('rc-exp').classList.remove('sel');
+  document.getElementById('login-btn').style.opacity='.4';
+  document.getElementById('login-btn').style.pointerEvents='none';
+  document.getElementById('login-name').value='';
+  document.getElementById('login-lang').value='English';
+  applyLoginLang();
+}
+
+// ===== APPLY LANGUAGE TO UI =====
+function applyBizLang(){
+  const s=L[userLang]||L.English;
+  document.getElementById('sn-post').textContent=s.askTitle.split(' ')[0];
+  document.getElementById('sn-reviews').textContent=s.revTitle.split(' ')[0];
+  document.getElementById('sn-brief').textContent=s.briefTitle.split(' ')[0];
+  document.getElementById('sn-decide').textContent=s.decTitle.split(' ')[0];
+  document.getElementById('sn-audit').textContent=s.auditTitle.split(' ')[0];
+  document.getElementById('bp-title').textContent=s.askTitle;
+  document.getElementById('bp-sub').textContent=s.askSub;
+  document.getElementById('q-lbl').textContent=s.qLbl;
+  document.getElementById('imt-type-lbl').textContent=s.imtType;
+  document.getElementById('imt-email-lbl').textContent=s.imtEmail;
+  document.getElementById('post-btn-lbl').textContent=s.postBtn;
+  document.getElementById('email-lbl').textContent=s.emailLbl;
+  document.getElementById('biz-q').placeholder=s.qLbl+'...';
+  document.getElementById('confirm-title').textContent=s.confirmTitle;
+  document.getElementById('confirm-q-lbl').textContent=s.confirmQLbl;
+  document.getElementById('dom-lbl').textContent=s.domLbl;
+  document.getElementById('urg-lbl').textContent=s.urgLbl;
+  document.getElementById('confirm-post-lbl').textContent=s.confirmPostLbl;
+  document.getElementById('post-done-title').textContent=s.postDoneTitle;
+  document.getElementById('post-done-sub').textContent=s.postDoneSub;
+  document.getElementById('view-reviews-lbl').textContent=s.viewReviews;
+  document.getElementById('rev-title').textContent=s.revTitle;
+  document.getElementById('rev-sub').textContent=s.revSub;
+  document.getElementById('rev-q-lbl').textContent=s.revQLbl;
+  document.getElementById('no-reviews-msg').textContent=s.noReviews;
+  document.getElementById('gen-brief-lbl').textContent=s.genBrief;
+  document.getElementById('brief-title').textContent=s.briefTitle;
+  document.getElementById('brief-sub').textContent=s.briefSub;
+  document.getElementById('make-dec-lbl').textContent=s.makeDec;
+  document.getElementById('dec-title').textContent=s.decTitle;
+  document.getElementById('dec-sub').textContent=s.decSub;
+  document.getElementById('dec-q-lbl').textContent=s.decQLbl;
+  document.getElementById('conf-lbl').textContent=s.confLbl;
+  document.getElementById('ai-rec-lbl').textContent=s.aiRecLbl;
+  document.getElementById('notes-lbl').textContent=s.notesLbl;
+  document.getElementById('your-dec-lbl').textContent=s.yourDecLbl;
+  document.getElementById('btn-approve-lbl').textContent=s.approve;
+  document.getElementById('btn-reject-lbl').textContent=s.reject;
+  document.getElementById('btn-escalate-lbl').textContent=s.escalate;
+  document.getElementById('audit-title').textContent=s.auditTitle;
+  document.getElementById('pdf-lbl').textContent=s.pdfLbl;
+  document.getElementById('audit-note').textContent=s.auditNote;
+  document.getElementById('new-q-title').innerHTML='<i class="ti ti-plus"></i> '+s.newQTitle;
+  document.getElementById('new-q-sub').textContent=s.newQSub;
+  document.getElementById('new-q-btn-lbl').textContent=s.newQBtn;
+  // show translated question on type tab if not English
+  if(userLang!=='English'){
+    document.getElementById('type-trans-lbl').textContent=s.confirmTransLbl;
+    document.getElementById('confirm-trans-lbl').textContent=s.confirmTransLbl;
+  }
+}
+
+function applyExpLang(){
+  const s=L[userLang]||L.English;
+  document.getElementById('exp-nav-title').textContent=s.expTitle2;
+  document.getElementById('exp-title').textContent=s.expTitle2;
+  document.getElementById('exp-sub').textContent=s.expSub;
+  document.getElementById('notif-title').textContent=s.notifTitle;
+  document.getElementById('notif-sub').textContent=s.notifSub;
+  document.getElementById('exp-q-lbl').textContent=s.expQLbl;
+  document.getElementById('exp-orig-lbl').textContent=s.expOrigLbl;
+  document.getElementById('no-q-msg').textContent=s.noQMsg;
+  document.getElementById('your-details-lbl').textContent=s.yourDetails;
+  document.getElementById('exp-name-lbl').textContent=s.expNameLbl;
+  document.getElementById('exp-role-lbl').textContent=s.expRoleLbl;
+  document.getElementById('exp-stance-lbl').textContent=s.expStanceLbl;
+  document.getElementById('stance-support').textContent=s.stanceSupport;
+  document.getElementById('stance-conditional').textContent=s.stanceCond;
+  document.getElementById('stance-against').textContent=s.stanceAgainst;
+  document.getElementById('stance-neutral').textContent=s.stanceNeutral;
+  document.getElementById('exp-rec-lbl').textContent=s.expRecLbl;
+  document.getElementById('exp-text').placeholder=s.expRecLbl.replace(' *','')+'...';
+  document.getElementById('conf-slider-lbl').textContent=s.confSliderLbl;
+  document.getElementById('not-conf-lbl').textContent=s.notConf;
+  document.getElementById('full-conf-lbl').textContent=s.fullConf;
+  document.getElementById('privacy-note').textContent=s.privacyNote;
+  document.getElementById('submit-review-lbl').textContent=s.submitReview;
+  document.getElementById('thanks-title').textContent=s.thanksTitle;
+  document.getElementById('thanks-sub').textContent=s.thanksSub;
+  document.getElementById('your-submission-lbl').textContent=s.yourSubmission;
+  document.getElementById('brief-note').textContent=s.briefNote;
+  document.getElementById('conf-hint').textContent=s.highConf;
+  updateConfUI(50);
+  // pre-fill name
+  if(userName)document.getElementById('exp-name').value=userName;
+}
+
+// ===== BUSINESS FLOW =====
+function bizGo(id){
+  document.querySelectorAll('.pane[id^="bpane"]').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('on'));
+  document.getElementById('bpane-'+id).classList.add('on');
+  document.getElementById('bstep-'+id).classList.add('on');
+  if(id==='reviews')renderBizReviews();
+  if(id==='audit')renderAudit('biz-audit-log');
+}
+function unlockStep(id){const el=document.getElementById('bstep-'+id);if(el)el.classList.remove('locked');}
+
+function switchMode(m){
+  ['type','jira','email'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('on',t===m);
+    document.getElementById('ip-'+t).classList.toggle('on',t===m);
+  });
+  document.getElementById('confirm-card').style.display='none';
+}
+
+function setQ(i){
+  const qObj=QUESTIONS[i];
+  const qInLang=qObj[userLang]||qObj.en;
+  document.getElementById('biz-q').value=qInLang;
+  // show english translation if business is not English
+  if(userLang!=='English'){
+    document.getElementById('type-translated').style.display='block';
+    document.getElementById('type-trans-box').textContent=qObj.en;
+  } else {
+    document.getElementById('type-translated').style.display='none';
+  }
+}
+
+function setJira(id){document.getElementById('jira-in').value=id;}
+function setEmail(k){document.getElementById('email-in').value=ED[k].raw;}
+
+function parseJira(){
+  const raw=document.getElementById('jira-in').value.trim().toUpperCase();
+  const key=Object.keys(JD).find(k=>raw.includes(k));
+  const ld=document.getElementById('jira-ld');ld.classList.add('show');
+  setTimeout(()=>{
+    ld.classList.remove('show');
+    if(!key){document.getElementById('jira-pp').innerHTML='<p style="font-size:12px;color:#A32D2D;">Not found. Try: SUPPLY-2847, SEC-0391, HR-1102, OPS-5503, FIN-0228</p>';document.getElementById('jira-pp').classList.add('show');return;}
+    const d=JD[key];
+    const qInLang=getQInLang(d.q,userLang);
+    document.getElementById('jira-pp').innerHTML=`<p style="font-size:12px;font-weight:500;color:#185FA5;margin-bottom:6px;">${d.title}</p><div style="margin-bottom:6px;">${d.tags.map(t=>`<span class="bdg bbl" style="margin-right:4px;">${t}</span>`).join('')}<span class="bdg ${d.urg==='High'?'bhi':d.urg==='Medium'?'bme':'blo'}">${d.urg}</span></div><p style="font-size:11px;color:#5f5e5a;margin-bottom:6px;"><strong>Reporter:</strong> ${d.reporter} · <strong>Assignee:</strong> ${d.assignee}</p><p style="font-size:12px;font-weight:500;color:#0F6E56;margin-bottom:3px;"><i class="ti ti-sparkles"></i> ${userLang!=='English'?'('+userLang+') ':''}Extracted:</p><p style="font-size:13px;color:#1a1a1a;">${qInLang}</p>${userLang!=='English'?`<p style="font-size:11px;color:#888780;margin-top:4px;">English: ${d.q}</p>`:''}`;
+    document.getElementById('jira-pp').classList.add('show');
+    showConfirmCard(qInLang,d.q,d.dom,d.urg);
+  },1400);
+}
+
+function parseEmail(){
+  const raw=document.getElementById('email-in').value.trim();
+  const key=Object.keys(ED).find(k=>raw.substring(0,50)===ED[k].raw.substring(0,50))||
+    (raw.toLowerCase().includes('supplier')?'supplier':raw.toLowerCase().includes('2fa')||raw.toLowerCase().includes('nis2')?'security':raw.toLowerCase().includes('headcount')?'hiring':raw.toLowerCase().includes('cleanroom')?'finance':null);
+  const ld=document.getElementById('email-ld');ld.classList.add('show');
+  setTimeout(()=>{
+    ld.classList.remove('show');
+    if(!key||!ED[key]){document.getElementById('email-pp').innerHTML='<p style="font-size:12px;color:#A32D2D;">Could not extract. Try a sample above.</p>';document.getElementById('email-pp').classList.add('show');return;}
+    const d=ED[key];
+    const qInLang=getQInLang(d.q,userLang);
+    document.getElementById('email-pp').innerHTML=`<p style="font-size:12px;font-weight:500;color:#3C3489;margin-bottom:6px;">${d.subject}</p><p style="font-size:11px;color:#5f5e5a;margin-bottom:6px;"><strong>From:</strong> ${d.from}</p><p style="font-size:13px;color:#1a1a1a;margin-bottom:4px;">${qInLang}</p>${userLang!=='English'?`<p style="font-size:11px;color:#888780;">English: ${d.q}</p>`:''}`;
+    document.getElementById('email-pp').classList.add('show');
+    showConfirmCard(qInLang,d.q,d.dom,d.urg);
+  },1600);
+}
+
+function showConfirmCard(qInLang,qEn,dom,urg){
+  document.getElementById('final-q').value=qInLang;
+  document.getElementById('biz-dom').value=dom;
+  document.getElementById('biz-urg').value=urg;
+  if(userLang!=='English'){
+    document.getElementById('confirm-translated').style.display='block';
+    document.getElementById('confirm-trans-box').textContent=qEn;
+  }
+  document.getElementById('confirm-card').style.display='block';
+}
+
+function postFromType(){
+  const qInLang=document.getElementById('biz-q').value.trim();
+  if(!qInLang){alert(t('qLbl')+'...');return;}
+  // find english version
+  const found=QUESTIONS.find(q=>Object.values(q).includes(qInLang));
+  const qEn=found?found.en:qInLang;
+  doPost(qInLang,qEn,document.getElementById('biz-dom')?.value||'Supply chain',document.getElementById('biz-urg')?.value||'High');
+}
+
+function postQuestion(){
+  const qInLang=document.getElementById('final-q').value.trim();
+  if(!qInLang){return;}
+  const found=QUESTIONS.find(q=>Object.values(q).includes(qInLang));
+  const qEn=found?found.en:qInLang;
+  doPost(qInLang,qEn,document.getElementById('biz-dom').value,document.getElementById('biz-urg').value);
+}
+
+function doPost(qInLang,qEn,dom,urg){
+  question={q:qInLang,qEn:qEn||qInLang,dom,urg,poster:userName,posterLang:userLang};
+  // hide form elements
+  document.getElementById('ip-type').classList.remove('on');
+  document.getElementById('ip-jira').classList.remove('on');
+  document.getElementById('ip-email').classList.remove('on');
+  document.getElementById('confirm-card').style.display='none';
+  document.getElementById('post-done').style.display='block';
+  document.getElementById('post-q-summary').textContent=qInLang;
+  const ub=urg==='High'?'bhi':urg==='Medium'?'bme':'blo';
+  document.getElementById('post-meta-summary').innerHTML=`<span class="bdg bgr" style="margin-right:5px;">${dom}</span><span class="bdg ${ub}">${urg}</span><span class="bdg bpu" style="margin-left:5px;">${FLAGS[userLang]||'🌍'} ${userLang}</span>`;
+  unlockStep('reviews');
+  addAudit('Decision posted: '+userName, qInLang.substring(0,60)+'…');
+  addAudit('Domain & urgency', dom+' · '+urg);
+  refreshExpQuestion();
+}
+
+function renderBizReviews(){
+  // show question in business user's language
+  document.getElementById('reviews-q').textContent=question.q||'—';
+  const ub=question.urg==='High'?'bhi':question.urg==='Medium'?'bme':'blo';
+  document.getElementById('reviews-meta').innerHTML=question.q
+    ?`<span class="bdg bgr" style="margin-right:5px;">${question.dom}</span><span class="bdg ${ub}">${question.urg}</span><span class="bdg bbl" style="margin-left:5px;">${reviews.length} ${t('revTitle').split(' ')[0].toLowerCase()}</span>`:'';
+  const el=document.getElementById('biz-reviews-list');
+  const gb=document.getElementById('biz-gen-btn');
+  if(!reviews.length){
+    el.innerHTML=`<div class="calt" style="text-align:center;"><p style="font-size:12px;color:#888780;padding:10px;">${t('noReviews')}</p></div>`;
+    gb.style.display='none';return;
+  }
+  gb.style.display='block';
+  el.innerHTML=reviews.map(r=>{
+    const cls=r.conf>=75?'hc':r.conf>=55?'mc':'lc';
+    const ringBg=r.conf>=55?'#E1F5EE':'#FCEBEB';
+    const ringTx=r.conf>=55?'#0F6E56':'#A32D2D';
+    // translate expert response to business user's language if needed
+    const displayText = r.textInBizLang || r.text;
+    return `<div class="rc ${cls}">
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <div class="av" style="background:${ringBg};color:${ringTx};">${r.ini}</div>
+        <div style="flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <span style="font-size:13px;font-weight:500;color:#1a1a1a;">${r.flag} ${r.name}</span>
+            <span style="font-size:14px;font-weight:500;color:${ringTx};">${r.conf}%</span>
+          </div>
+          <p style="font-size:11px;color:#888780;margin-bottom:6px;">${r.role} · ${r.lang} · ${r.time}</p>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="bdg ${r.stance==='support'?'btl':r.stance==='against'?'bhi':r.stance==='conditional'?'bme':'bgr'}">${r.stanceLabel}</span>
+            <span class="bdg ${r.signoff?'btl':'bhi'}">${r.signoff?'✓ Signed off':'⚠ Conflict'}</span>
+          </div>
+          <p style="font-size:12px;color:#1a1a1a;line-height:1.6;">${displayText}</p>
+          ${r.lang!==userLang&&r.lang!=='English'?`<p style="font-size:11px;color:#888780;margin-top:4px;font-style:italic;">(${t('expOrigLbl')} ${r.lang}): ${r.text}</p>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function generateBrief(){
+  if(!reviews.length){return;}
+  const avg=Math.round(reviews.reduce((a,r)=>a+r.conf,0)/reviews.length);
+  const hasConflict=reviews.some(r=>r.conf<55);
+  const signedOff=reviews.filter(r=>r.signoff).length;
+  const s=L[userLang]||L.English;
+
+  document.getElementById('brief-content').innerHTML=`
+    <div class="mrow">
+      <div class="mc"><div class="mv">${reviews.length}</div><div class="ml">${s.revTitle.split(' ')[0]}</div></div>
+      <div class="mc"><div class="mv" style="color:${avg>=75?'#1D9E75':avg>=55?'#854F0B':'#A32D2D'}">${avg}%</div><div class="ml">${s.confLbl.split(' ')[0]}</div></div>
+      <div class="mc"><div class="mv">${signedOff}/${reviews.length}</div><div class="ml">Signed off</div></div>
+    </div>
+    <div class="card" style="background:#e6f4f3;border-color:#007A73;">
+      <p style="font-size:11px;color:#888780;margin-bottom:3px;">${s.revQLbl}</p>
+      <p style="font-size:13px;font-weight:500;color:#007A73;">${question.q}</p>
+    </div>
+    <div class="card" style="border-left:3px solid #007A73;border-radius:0 10px 10px 0;">
+      <p style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:10px;"><i class="ti ti-users"></i> ${s.revTitle}</p>
+      <div>${reviews.map(r=>{
+        const isCon=r.conf<55;
+        const displayText=r.textInBizLang||r.text;
+        return `<div class="bexp">
+          <div class="cring" style="background:${isCon?'#FCEBEB':'#e6f4f3'};color:${isCon?'#A32D2D':'#005a56'};">${r.conf}%</div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:500;color:#1a1a1a;">${r.flag} ${r.name}</span>
+              <span style="font-size:11px;color:#888780;">— ${r.role} · ${r.lang}</span>
+              <span class="bdg ${isCon?'bhi':'btl'}" style="font-size:9px;">${isCon?'⚠ Conflict':'✓ Signed off'}</span>
+            </div>
+            <p style="font-size:12px;color:#1a1a1a;line-height:1.6;">${displayText}</p>
+          </div>
+        </div>`;
+      }).join('')}</div>
+    </div>
+    ${hasConflict?`<div class="card" style="border-left:3px solid #A32D2D;border-radius:0 10px 10px 0;">
+      <p style="font-size:12px;font-weight:500;color:#A32D2D;margin-bottom:3px;"><i class="ti ti-alert-triangle"></i> ${s.conflictDetected}</p>
+      <p style="font-size:12px;color:#5f5e5a;">${s.conflictMsg}</p>
+    </div>`:''}
+    <div class="card" style="background:#f7f7f5;">
+      <p style="font-size:12px;font-weight:500;color:#1a1a1a;margin-bottom:4px;"><i class="ti ti-sparkles"></i> ${s.aiRecLbl}</p>
+      <p style="font-size:12px;color:#5f5e5a;">${hasConflict?s.aiConflict:avg>=80?s.aiHigh:avg>=65?s.aiMod:s.aiLow}</p>
+    </div>`;
+
+  document.getElementById('decide-q').textContent=question.q;
+  document.getElementById('decide-conf-val').textContent=avg+'%';
+  document.getElementById('decide-conf-val').style.color=avg>=75?'#1D9E75':avg>=55?'#854F0B':'#A32D2D';
+  document.getElementById('decide-conf-bar').style.width=avg+'%';
+  document.getElementById('decide-conf-bar').style.background=avg>=75?'#1D9E75':avg>=55?'#854F0B':'#A32D2D';
+  document.getElementById('decide-conf-label').textContent=avg>=75?s.aiHigh:avg>=55?s.aiMod:s.aiLow;
+  document.getElementById('decide-conflict-box').innerHTML=hasConflict
+    ?`<div class="card" style="border-left:3px solid #A32D2D;border-radius:0 10px 10px 0;"><p style="font-size:12px;font-weight:500;color:#A32D2D;margin-bottom:3px;"><i class="ti ti-alert-triangle"></i> ${s.conflictDetected}</p><p style="font-size:12px;color:#5f5e5a;">${s.conflictMsg}</p></div>`:'';
+  document.getElementById('decide-rec').textContent=hasConflict?s.aiConflict:avg>=80?s.aiHigh:avg>=65?s.aiMod:s.aiLow;
+  document.getElementById('brief-actions').style.display='block';
+  unlockStep('brief');unlockStep('decide');unlockStep('audit');
+  addAudit(s.briefTitle+' generated','Avg: '+avg+'% · '+reviews.length+' reviews');
+  bizGo('brief');
+}
+
+function makeDecision(action){
+  finalDecision=action;
+  const s=L[userLang]||L.English;
+  ['approve','reject','escalate'].forEach(a=>document.getElementById('btn-'+a).classList.remove('sel'));
+  document.getElementById('btn-'+action).classList.add('sel');
+  const notes=document.getElementById('decide-notes').value.trim();
+  const map={
+    approve:{color:'#3B6D11',bg:'#EAF3DE',border:'#3B6D11',icon:'ti-circle-check',title:s.approved,msg:s.approvedMsg},
+    reject:{color:'#A32D2D',bg:'#FCEBEB',border:'#A32D2D',icon:'ti-circle-x',title:s.rejected,msg:s.rejectedMsg},
+    escalate:{color:'#854F0B',bg:'#FAEEDA',border:'#854F0B',icon:'ti-arrow-up-circle',title:s.escalated,msg:s.escalatedMsg}
+  };
+  const m=map[action];
+  document.getElementById('decide-result').innerHTML=`
+    <div style="background:${m.bg};border:1px solid ${m.border};border-radius:12px;padding:16px;text-align:center;">
+      <i class="ti ${m.icon}" style="font-size:30px;color:${m.color};display:block;margin-bottom:8px;"></i>
+      <p style="font-size:14px;font-weight:500;color:${m.color};margin-bottom:4px;">${m.title}</p>
+      <p style="font-size:12px;color:#5f5e5a;margin-bottom:10px;">${m.msg}${notes?' — '+notes:''}</p>
+      <button onclick="bizGo('audit')" style="background:${m.color};color:#fff;border:none;padding:9px 16px;border-radius:8px;font-size:12px;cursor:pointer;font-weight:500;">${s.viewAudit}</button>
+    </div>`;
+  document.getElementById('decide-result').style.display='block';
+  addAudit(s.your_dec_lbl||'Decision: '+action.toUpperCase(),userName+' ('+userLang+') · '+new Date().toLocaleString()+(notes?' · '+notes:'')+' · NIS2 compliant');
+  renderAudit('biz-audit-log');
+}
+
+function resetForNewQuestion(){
+  question={q:'',qEn:'',dom:'',urg:'',poster:'',posterLang:''};
+  reviews=[];finalDecision='';
+  document.getElementById('post-done').style.display='none';
+  document.getElementById('confirm-card').style.display='none';
+  document.getElementById('type-translated').style.display='none';
+  document.getElementById('biz-q').value='';
+  document.getElementById('jira-in').value='';
+  document.getElementById('email-in').value='';
+  document.getElementById('jira-pp').classList.remove('show');
+  document.getElementById('email-pp').classList.remove('show');
+  document.getElementById('decide-result').style.display='none';
+  ['approve','reject','escalate'].forEach(a=>document.getElementById('btn-'+a).classList.remove('sel'));
+  ['reviews','brief','decide','audit'].forEach(id=>{const el=document.getElementById('bstep-'+id);if(el){el.classList.remove('on');el.classList.add('locked');}});
+  document.getElementById('brief-content').innerHTML='';
+  document.getElementById('brief-actions').style.display='none';
+  switchMode('type');
+  addAudit('New decision cycle started',userName+' · previous decision archived');
+  bizGo('post');
+}
+
+// ===== EXPERT FLOW =====
+function loadExpQuestion(){
+  const notif=document.getElementById('exp-notif');
+  const qText=document.getElementById('exp-q-text');
+  const qMeta=document.getElementById('exp-q-meta');
+  const noq=document.getElementById('exp-no-q');
+  const origBox=document.getElementById('exp-q-orig');
+  if(question.q){
+    // show question in expert's language
+    const qInExpLang=question.qEn?getQInLang(question.qEn,userLang):getQInLang(question.q,userLang);
+    qText.textContent=qInExpLang;
+    const ub=question.urg==='High'?'bhi':question.urg==='Medium'?'bme':'blo';
+    qMeta.innerHTML=`<span class="bdg bgr" style="margin-right:5px;">${question.dom}</span><span class="bdg ${ub}">${question.urg}</span><span class="bdg bpu" style="margin-left:5px;">Posted by ${question.poster} (${FLAGS[question.posterLang]||'🌍'} ${question.posterLang})</span>`;
+    noq.style.display='none';
+    notif.style.display='flex';
+    // show original if different from expert's language
+    if(userLang!==question.posterLang&&qInExpLang!==question.q){
+      origBox.style.display='block';
+      document.getElementById('exp-q-orig-text').textContent=question.q+' ('+question.posterLang+')';
+    } else {
+      origBox.style.display='none';
+    }
+  } else {
+    qText.textContent=t('noQMsg');
+    noq.style.display='block';
+    qMeta.innerHTML='';
+    notif.style.display='none';
+    origBox.style.display='none';
+  }
+}
+
+function refreshExpQuestion(){loadExpQuestion();}
+
+function getFlag(lang){return FLAGS[lang]||'🌍';}
+
+function calcConf(){
+  const text=document.getElementById('exp-text')?.value||'';
+  const stance=document.getElementById('exp-stance')?.value||'support';
+  const words=text.trim().split(/\s+/).filter(w=>w.length>0).length;
+  const hasConflict=/(conflict|concern|risk|not recommend|do not|cannot|insufficient|gap|issue|problem|wait|delay|against|dagegen|contro|反对|반대)/i.test(text);
+  const hasPositive=/(recommend|proceed|approve|positive|feasible|confirmed|supports|good|empfehle|recomiendo|推荐|찬성)/i.test(text);
+  let s=50;
+  if(stance==='against')s=Math.max(15,35-words*2);
+  else if(stance==='conditional')s=Math.min(72,55+words);
+  else if(stance==='support'&&hasPositive&&!hasConflict)s=Math.min(95,65+words*2);
+  else if(hasConflict)s=Math.max(20,50-words*2);
+  else if(words>5)s=Math.min(82,50+words*2);
+  s=Math.min(100,Math.max(10,Math.round(s/5)*5));
+  if(text.length>15){document.getElementById('exp-conf').value=s;updateConfUI(s);}
+}
+
+function confSlider(){updateConfUI(parseInt(document.getElementById('exp-conf').value));}
+
+function updateConfUI(v){
+  const s=L[userLang]||L.English;
+  document.getElementById('conf-val').textContent=v+'%';
+  document.getElementById('conf-val').style.color=v>=75?'#007A73':v>=55?'#854F0B':'#A32D2D';
+  const fill=document.getElementById('conf-fill');
+  fill.style.width=v+'%';fill.style.background=v>=75?'#007A73':v>=55?'#854F0B':'#A32D2D';
+  const hint=document.getElementById('conf-hint');
+  if(v>=75){hint.className='chint green';hint.textContent=s.highConf;}
+  else if(v>=55){hint.className='chint amber';hint.textContent=s.modConf;}
+  else{hint.className='chint red';hint.textContent=s.lowConf;}
+}
+
+function submitReview(){
+  const s=L[userLang]||L.English;
+  const name=document.getElementById('exp-name').value.trim();
+  const role2=document.getElementById('exp-role').value;
+  const lang=userLang;
+  const stance=document.getElementById('exp-stance').value;
+  const text=document.getElementById('exp-text').value.trim();
+  const conf=parseInt(document.getElementById('exp-conf').value);
+  if(!name){alert(s.expNameLbl);return;}
+  if(!role2){alert(s.expRoleLbl);return;}
+  if(text.length<10){alert(s.expRecLbl);return;}
+  if(!question.q){alert(s.noQMsg);return;}
+
+  // stance label in expert's language
+  const stanceLabels={support:s.stanceSupport,conditional:s.stanceCond,against:s.stanceAgainst,neutral:s.stanceNeutral};
+
+  // For business user: translate expert text to business user's language
+  // In production this would be a real translation API
+  // For demo: if expert lang differs from biz lang, show note that it was submitted in expert's lang
+  const textInBizLang = lang===question.posterLang ? text :
+    `[${lang} → ${question.posterLang}] ${text}`;
+
+  const review={
+    name,role:role2,lang,stance,text,textInBizLang,conf,
+    stanceLabel:stanceLabels[stance]||stance,
+    flag:getFlag(lang),
+    ini:name.split(' ').map(p=>p[0]?.toUpperCase()||'').join('').substring(0,2),
+    signoff:conf>=55,
+    time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
+  };
+  reviews=reviews.filter(r=>r.name!==name);
+  reviews.push(review);
+
+  document.getElementById('exp-form').style.display='none';
+  document.getElementById('exp-success').style.display='block';
+  document.getElementById('exp-success-name').textContent=name;
+  document.getElementById('exp-success-summary').textContent=role2+' · '+lang+' · '+conf+'% · '+stanceLabels[stance];
+  document.getElementById('exp-success-text').textContent=text;
+
+  addAudit(s.submitReview+': '+name,role2+' · '+lang+' · '+conf+'% · '+(conf>=55?'Signed off':'Conflict'));
+  renderAudit('biz-audit-log');
+}
+
+// ===== AUDIT =====
+function addAudit(ev,dt){auditLog.push({t:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),ev,dt});}
+function renderAudit(elId){
+  const el=document.getElementById(elId);if(!el)return;
+  if(!auditLog.length){el.innerHTML='<p style="font-size:12px;color:#888780;">No activity yet.</p>';return;}
+  el.innerHTML=auditLog.map(a=>`<div class="ar"><div><span style="color:#1a1a1a;font-weight:500;">${a.ev}</span><span style="font-size:11px;color:#888780;display:block;">${a.dt}</span></div><span style="font-size:11px;color:#888780;white-space:nowrap;padding-left:8px;">${a.t}</span></div>`).join('');
+}
+
+function exportPDF(){
+  const s=L[userLang]||L.English;
+  const now=new Date();
+  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Decision Bridge — ${s.auditTitle}</title><style>body{font-family:sans-serif;padding:40px;color:#1a1a1a;}h1{color:#0F6E56;font-size:22px;margin-bottom:4px;}.sub{color:#888780;font-size:13px;margin-bottom:20px;}.q{background:#E1F5EE;border-left:3px solid #007A73;padding:12px;margin-bottom:20px;font-size:14px;}table{width:100%;border-collapse:collapse;}th{background:#0F6E56;color:#fff;padding:10px;text-align:left;font-size:12px;}td{padding:10px;font-size:12px;border-bottom:1px solid #e8e8e8;vertical-align:top;}tr:nth-child(even)td{background:#f7f7f5;}.ft{margin-top:20px;font-size:11px;color:#888780;border-top:1px solid #e8e8e8;padding-top:10px;}@media print{body{padding:20px;}}</style></head><body>
+  <h1>Decision Bridge — ${s.auditTitle}</h1>
+  <p class="sub">Generated: ${now.toLocaleString()} · Infineon Technologies · NIS2 & ISO 27001 compliant</p>
+  ${question.q?`<div class="q"><strong>${s.revQLbl}:</strong> ${question.q}<br><small style="color:#5f5e5a;">${question.dom} · ${question.urg} · ${s.revTitle}: ${reviews.length}${finalDecision?' · '+finalDecision.toUpperCase():''}</small></div>`:''}
+  <table><tr><th>Time</th><th>Event</th><th>Detail</th></tr>${auditLog.map(a=>`<tr><td style="white-space:nowrap;color:#888780;">${a.t}</td><td><strong>${a.ev}</strong></td><td style="color:#5f5e5a;">${a.dt}</td></tr>`).join('')}</table>
+  <div class="ft">Decision Bridge · Powered by Infineon Venture Hack '26 · Challenge 2: Connecting Expertise with Decision-Making · Immutable timestamped record</div>
+  <script>window.onload=function(){window.print();}<\/script></body></html>`;
+  const blob=new Blob([html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='DecisionBridge_Audit_'+now.toISOString().slice(0,10)+'.html';
+  a.click();URL.revokeObjectURL(url);
+}
+
+updateConfUI(50);
+</script>
+</body>
+</html>
